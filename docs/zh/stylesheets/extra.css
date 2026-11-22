@@ -1,0 +1,15 @@
+/* Crisp pure black (light) / pure white (dark) for header logo */
+[data-md-color-scheme="default"] .md-header__button.md-logo {
+  color: #000000;
+}
+
+[data-md-color-scheme="slate"] .md-header__button.md-logo {
+  color: #ffffff;
+}
+
+/* Muted understated role label on Projects cards */
+.project-role {
+  display: block;
+  font-size: 0.85em;
+  color: var(--md-default-fg-color--light);
+}

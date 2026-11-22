@@ -1,0 +1,15 @@
+# Chinese -> English frontmatter taxonomy mappings for untranslated fallback posts.
+# Loaded by scripts/docs.py when staging docs/en/.
+# Note: Non-ASCII keys must be quoted in TOML.
+
+[categories]
+"Agent" = "Agent"
+"前端" = "Frontend"
+"后端" = "Backend"
+"架构" = "Architecture"
+"数据结构与算法" = "DSA"
+"效率工具" = "Productivity Tools"
+
+[tags]
+# Add Chinese -> English tag mappings here if needed, e.g.:
+# "分布式" = "Distributed Systems"
