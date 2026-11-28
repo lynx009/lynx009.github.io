@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block site_nav %}
+  {% set note_meta = config.extra.notes_meta[page.url] if (page and page.url and config.extra.notes_meta and page.url in config.extra.notes_meta) else none %}
+  {% if note_meta %}
+    {% if nav %}
+      <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
+        <div class="md-sidebar__scrollwrap">
+          <div class="md-sidebar__inner">
+            {% include "partials/nav.html" %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+    {% if "toc.integrate" not in features %}
+      {% if page.meta and page.meta.hide %}
+        {% set hidden = "hidden" if "toc" in page.meta.hide %}
+      {% endif %}
+      <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" {{ hidden }}>
+        <div class="md-sidebar__scrollwrap">
+          {% if config.theme.variant != "classic" %}
+            {% set toc = page.toc %}
+            {% set first = toc | first %}
+            {% if first and first.level == 1 %}
+              {% set toc = first.children %}
+            {% endif %}
+            {% if toc %}
+              <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+              <div class="md-sidebar-button__wrapper">
+                <label class="md-sidebar-button" for="__toc"></label>
+              </div>
+            {% endif %}
+          {% endif %}
+          <div class="md-sidebar__inner">
+            {% include "partials/toc.html" %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
+{% block container %}
+  {% set note_meta = config.extra.notes_meta[page.url] if (page and page.url and config.extra.notes_meta and page.url in config.extra.notes_meta) else none %}
+  {% if note_meta %}
+    {% set author = config.extra.author %}
+    {% set back_url = note_meta.category_url or "notes/" %}
+    {% set back_label = note_meta.category_title or lang.t("blog.index") %}
+    <div class="md-content md-content--post" data-md-component="content">
+      <div class="md-sidebar md-sidebar--post" data-md-component="sidebar" data-md-type="navigation">
+        <div class="md-sidebar__scrollwrap">
+          <div class="md-sidebar__inner md-post">
+            <nav class="md-nav md-nav--primary">
+              <div class="md-post__back">
+                <div class="md-nav__title md-nav__container">
+                  <a href="{{ back_url | url }}" class="md-nav__link">
+                    {% set icon = config.theme.icon.blog.back if (config.theme.icon and config.theme.icon.blog and config.theme.icon.blog.back) else "material/arrow-left" %}
+                    {% include ".icons/" ~ icon ~ ".svg" %}
+                    <span class="md-ellipsis">
+                      {{ back_label }}
+                    </span>
+                  </a>
+                </div>
+              </div>
+              {% if author %}
+                <div class="md-post__authors md-typeset">
+                  <div class="md-profile md-post__profile">
+                    <span class="md-author md-author--long">
+                      <img src="{{ author.avatar | url }}" alt="{{ author.name }}">
+                    </span>
+                    <span class="md-profile__description">
+                      <strong>
+                        {% if author.url %}
+                          <a href="{{ author.url | url }}">{{ author.name }}</a>
+                        {% else %}
+                          {{ author.name }}
+                        {% endif %}
+                      </strong>
+                      {% if author.description %}
+                        <br>
+                        {{ author.description }}
+                      {% endif %}
+                    </span>
+                  </div>
+                </div>
+              {% endif %}
+              <ul class="md-post__meta md-nav__list">
+                <li class="md-nav__item md-nav__item--section">
+                  <div class="md-post__title">
+                    <span class="md-ellipsis">
+                      {{ lang.t("blog.meta") }}
+                    </span>
+                  </div>
+                  <nav class="md-nav">
+                    <ul class="md-nav__list">
+                      {% if note_meta.date %}
+                        <li class="md-nav__item">
+                          <div class="md-nav__link">
+                            {% set icon = config.theme.icon.blog.date if (config.theme.icon and config.theme.icon.blog and config.theme.icon.blog.date) else "material/calendar" %}
+                            {% include ".icons/" ~ icon ~ ".svg" %}
+                            <time datetime="{{ note_meta.date }}" class="md-ellipsis">
+                              {{- note_meta.date_display -}}
+                            </time>
+                          </div>
+                        </li>
+                      {% endif %}
+                      {% if note_meta.category_title %}
+                        <li class="md-nav__item">
+                          <div class="md-nav__link">
+                            {% set icon = config.theme.icon.blog.categories if (config.theme.icon and config.theme.icon.blog and config.theme.icon.blog.categories) else "material/bookshelf" %}
+                            {% include ".icons/" ~ icon ~ ".svg" %}
+                            <span class="md-ellipsis">
+                              {{ lang.t("blog.categories.in") }}
+                              <a href="{{ note_meta.category_url | url }}">
+                                {{- note_meta.category_title -}}
+                              </a>
+                            </span>
+                          </div>
+                        </li>
+                      {% endif %}
+                      {% if note_meta.readtime %}
+                        {% set time = note_meta.readtime %}
+                        <li class="md-nav__item">
+                          <div class="md-nav__link">
+                            {% set icon = config.theme.icon.blog.readtime if (config.theme.icon and config.theme.icon.blog and config.theme.icon.blog.readtime) else "material/clock-outline" %}
+                            {% include ".icons/" ~ icon ~ ".svg" %}
+                            <span class="md-ellipsis">
+                              {% if time == 1 %}
+                                {{ lang.t("readtime.one") }}
+                              {% else %}
+                                {{ lang.t("readtime.other") | replace("#", time) }}
+                              {% endif %}
+                            </span>
+                          </div>
+                        </li>
+                      {% endif %}
+                    </ul>
+                  </nav>
+                </li>
+              </ul>
+            </nav>
+            {% if "toc.integrate" in features %}
+              {% include "partials/toc.html" %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <article class="md-content__inner md-typeset">
+        <a id="__skip" tabindex="-1"></a>
+        {% block content %}
+          {% include "partials/content.html" %}
+        {% endblock %}
+      </article>
+    </div>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}

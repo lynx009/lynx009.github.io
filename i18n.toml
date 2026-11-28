@@ -1,5 +1,6 @@
-# Chinese -> English frontmatter taxonomy mappings for untranslated fallback posts.
-# Loaded by scripts/docs.py when staging docs/en/.
+# Chinese -> English frontmatter taxonomy mappings for untranslated fallback posts,
+# plus localized display names (and ordering) for auto-scanned Notes categories.
+# Loaded by scripts/docs.py when building or serving.
 # Note: Non-ASCII keys must be quoted in TOML.
 
 [categories]
@@ -13,3 +14,11 @@
 [tags]
 # Add Chinese -> English tag mappings here if needed, e.g.:
 # "分布式" = "Distributed Systems"
+
+[notes.zh]
+"dsa" = "数据结构与算法"
+"dev-tools" = "开发与工具"
+
+[notes.en]
+"dsa" = "DSA"
+"dev-tools" = "Dev & Tools"

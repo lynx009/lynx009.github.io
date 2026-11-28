@@ -13,3 +13,372 @@
   font-size: 0.85em;
   color: var(--md-default-fg-color--light);
 }
+
+/* Grouped macOS Settings / Notion-style slim list for Notes overview */
+.md-typeset .notes-list > ul {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.md-typeset .notes-list > ul > li {
+  position: relative;
+  margin: 0;
+  padding: 0.75rem 2.4rem 0.75rem 1rem;
+  transition: background-color 0.15s ease;
+}
+
+.md-typeset .notes-list > ul > li + li {
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .notes-list > ul > li:hover {
+  background-color: color-mix(in srgb, var(--md-default-fg-color) 4%, transparent);
+}
+
+.md-typeset .notes-list > ul > li::after {
+  content: "›";
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--md-default-fg-color--lighter);
+  transition: transform 0.15s ease, color 0.15s ease;
+  pointer-events: none;
+}
+
+.md-typeset .notes-list > ul > li:hover::after {
+  transform: translate(2px, -50%);
+  color: var(--md-accent-fg-color);
+}
+
+.md-typeset .notes-list > ul > li > p {
+  margin: 0;
+}
+
+.md-typeset .notes-list > ul > li > p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1.4;
+}
+
+.md-typeset .notes-list > ul > li > p:first-child a {
+  color: var(--md-default-fg-color);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.md-typeset .notes-list > ul > li > p:first-child a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.md-typeset .notes-list > ul > li:hover > p:first-child a {
+  color: var(--md-accent-fg-color);
+}
+
+.md-typeset .notes-list > ul > li > p + p {
+  margin-top: 0.2rem;
+  padding-left: 1.55rem;
+  font-size: 0.85em;
+  line-height: 1.45;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Immersive single-column blog post reader */
+.md-content--immersive-post {
+  width: 100%;
+}
+
+.md-typeset.post-reader {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.2rem 1rem 3.5rem;
+}
+
+.post-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.78rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.post-breadcrumb a {
+  color: var(--md-default-fg-color--light);
+  text-decoration: none;
+}
+
+.post-breadcrumb a:hover {
+  color: var(--md-accent-fg-color);
+}
+
+.post-header {
+  margin-bottom: 1.5rem;
+}
+
+.md-typeset .post-title {
+  margin: 0 0 0.55rem;
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--md-default-fg-color);
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.post-meta a {
+  color: var(--md-default-fg-color--light);
+  text-decoration: none;
+}
+
+.post-meta a:hover {
+  color: var(--md-accent-fg-color);
+  text-decoration: underline;
+}
+
+.post-meta__sep {
+  opacity: 0.6;
+}
+
+/* Inline collapsible Table of Contents (open by default) */
+.md-typeset details.post-toc {
+  margin: 1.25rem 0 1.85rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.md-typeset details.post-toc > summary.post-toc__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.2rem 0;
+  border: none;
+  background: transparent;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--md-default-fg-color);
+  cursor: pointer;
+  list-style: none;
+}
+
+.md-typeset details.post-toc > summary.post-toc__summary::before,
+.md-typeset details.post-toc > summary.post-toc__summary::after {
+  display: none;
+  content: none;
+}
+
+.md-typeset details.post-toc > summary.post-toc__summary::-webkit-details-marker {
+  display: none;
+}
+
+.md-typeset details.post-toc > summary.post-toc__summary::after {
+  display: inline-block;
+  content: "›";
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--md-default-fg-color--light);
+  transform: rotate(90deg);
+  transition: transform 0.15s ease;
+}
+
+.md-typeset details.post-toc:not([open]) > summary.post-toc__summary::after {
+  transform: rotate(0deg);
+}
+
+.md-typeset .post-toc__list {
+  list-style: none;
+  margin: 0.35rem 0 0 !important;
+  padding-left: 0.85rem !important;
+  border-left: 2px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .post-toc__list ul {
+  list-style: none;
+  margin: 0.15rem 0 0 !important;
+  padding-left: 0.9rem !important;
+}
+
+.md-typeset .post-toc__list li {
+  margin: 0.22rem 0 !important;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.md-typeset .post-toc__list a {
+  color: var(--md-default-fg-color--light);
+  text-decoration: none;
+}
+
+.md-typeset .post-toc__list a:hover {
+  color: var(--md-accent-fg-color);
+}
+
+/* Hide duplicate H1 inside rendered markdown body */
+.md-typeset.post-reader .post-body > h1:first-child {
+  display: none;
+}
+
+/* Immersive reading typography */
+.md-typeset.post-reader .post-body {
+  font-size: 0.92rem;
+  line-height: 1.85;
+}
+
+.md-typeset.post-reader .post-body h2 {
+  margin-top: 2.2rem;
+  margin-bottom: 0.85rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.md-typeset.post-reader .post-body h3 {
+  margin-top: 1.6rem;
+  margin-bottom: 0.65rem;
+}
+
+.md-typeset.post-reader .post-body p {
+  margin: 0.95rem 0;
+}
+
+/* Blog-style excerpt feed cards (used on Home & Notes category pages) */
+.md-typeset .feed-card {
+  margin: 1.4rem 0 2rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .feed-card:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.md-typeset .feed-card__meta,
+.md-typeset .feed-card__meta p {
+  margin: 0 0 0.45rem !important;
+  font-size: 0.78rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .feed-card__meta a {
+  color: var(--md-typeset-a-color);
+}
+
+.md-typeset .feed-card > h3 {
+  margin: 0 0 0.55rem !important;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.md-typeset .feed-card > h3 a {
+  color: var(--md-typeset-a-color);
+  text-decoration: none;
+}
+
+.md-typeset .feed-card > h3 a:hover {
+  color: var(--md-accent-fg-color);
+}
+
+.md-typeset .feed-card > h3 .headerlink {
+  display: none;
+}
+
+.md-typeset .feed-card > p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0.4rem 0 0.65rem;
+  color: var(--md-default-fg-color);
+  line-height: 1.65;
+  height: 3.3em;
+}
+
+.md-typeset .feed-card__more,
+.md-typeset .feed-card__more p {
+  margin: 0 !important;
+  font-size: 0.84rem;
+}
+
+.md-typeset .feed-card__more a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Native .md-post--excerpt refinements (Archive & Notes category pages) */
+.md-post--excerpt {
+  margin-bottom: 2.2rem;
+}
+
+.md-typeset .md-post--excerpt {
+  margin: 1.25rem 0 2.2rem;
+}
+
+.md-typeset .md-post--excerpt .md-post__header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 1.8rem;
+}
+
+.md-typeset .md-post--excerpt .md-post__authors {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.8rem;
+  margin: 0;
+}
+
+.md-typeset .md-post--excerpt .md-meta__list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .md-post--excerpt .md-meta__item {
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.md-typeset .md-post--excerpt .md-post__content > h2 {
+  margin: 0.25rem 0 0.45rem;
+  line-height: 1.4;
+}
+
+.md-post--excerpt .md-post__content > p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0 0 0.55rem;
+  line-height: 1.65;
+  height: 3.3em;
+}
+
+.md-post--excerpt .md-post__action {
+  margin-top: 0;
+}

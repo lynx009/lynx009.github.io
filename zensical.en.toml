@@ -3,7 +3,7 @@ docs_dir = ".i18n-build/en"
 site_dir = "site/en"
 site_url = "https://lynx009.github.io/en/"
 site_name = "lynx009"
-site_description = "Personal website featuring about me, blog, and projects."
+site_description = "Personal website featuring about me, blog, projects, and notes."
 site_author = "lynx009"
 
 copyright = "Copyright &copy; 2026 lynx009"
@@ -13,11 +13,12 @@ copyright = "Copyright &copy; 2026 lynx009"
 # edit_uri = "edit/main/docs/en/"
 
 nav = [
-  { "About Me" = "index.md" },
-  { "Blog" = [
+  { "Home" = "index.md" },
+  { "Archive" = [
     "blog/index.md",
   ] },
   { "Projects" = "projects/index.md" },
+  # __AUTO_NOTES_NAV__
 ]
 
 extra_css = ["stylesheets/extra.css"]
@@ -74,6 +75,12 @@ alternate = [
   { name = "中文", link = "/", lang = "zh" },
   { name = "English", link = "/en/", lang = "en" },
 ]
+
+[project.extra.author]
+name = "lynx009"
+description = "Site Owner"
+avatar = "https://github.com/lynx009.png"
+url = "https://github.com/lynx009"
 
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
