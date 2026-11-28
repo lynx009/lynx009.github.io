@@ -261,7 +261,11 @@
   margin: 0.95rem 0;
 }
 
-/* Blog-style excerpt feed cards (used on Home & Notes category pages) */
+/* Blog-style excerpt feed cards (used on Home page) */
+.md-content__inner:has(.feed-card) {
+  max-width: 38rem;
+}
+
 .md-typeset .feed-card {
   margin: 1.4rem 0 2rem;
   padding-bottom: 1.4rem;
