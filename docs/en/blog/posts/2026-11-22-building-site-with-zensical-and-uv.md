@@ -6,6 +6,7 @@ tags:
   - Zensical
   - uv
   - GitHub Pages
+  - GitHub Actions
   - Python
 authors:
   - lynx009
@@ -13,7 +14,7 @@ authors:
 
 # Building a Bilingual Personal Site with Zensical, uv, and GitHub Pages
 
-A walkthrough of how this site was built and deployed to GitHub Pages — covering Python environment management with `uv`, a zero-dependency bilingual fallback setup, and automated CI deployment.
+A walkthrough of how this site was built and deployed to GitHub Pages — covering Python environment management with `uv`, a zero-dependency bilingual fallback setup, and automated deployment with GitHub Actions.
 
 <!-- more -->
 
@@ -86,6 +87,25 @@ How it works:
 > **Extensibility & future migration**: Adding another language later only requires adding `docs/<lang>/` and `zensical.<lang>.toml`, grouping `i18n.toml` per locale, and iterating over locales in `scripts/docs.py`. Because all content stays standard Markdown in per-locale folders, switching to native multi-language support if Zensical adds it in the future is also straightforward.
 
 ## Automated Deployment to GitHub Pages
+
+### 1. GitHub Actions vs. GitHub Pages
+
+A common source of confusion when setting up deployment is seeing **GitHub Actions** inside the GitHub Pages settings and assuming they are competing hosting options. In reality, they play completely different roles and work together as a **build pipeline + hosting service**:
+
+| Aspect | GitHub Actions | GitHub Pages |
+| :--- | :--- | :--- |
+| **Role** | Automation workflow / CI/CD platform | Static site hosting service |
+| **What it does** | Triggers on events (like `git push`) to run cloud scripts (install deps, build, test, deploy, etc.) | Hosts static HTML / CSS / JS files and serves them at `xxx.github.io` or a custom domain |
+| **Scope** | General-purpose automation (tests, packaging, scheduled jobs, deployments, etc.) | Dedicated to static websites (blogs, docs, personal sites) |
+
+Under **Settings → Pages → Build and deployment → Source**, the two choices simply determine **what builds and delivers the static files**:
+
+- **Deploy from a branch (Classic Pages)**: Serves files directly from a designated branch (with built-in build support limited to Jekyll). With modern generators like Zensical, you typically have to build locally and push the output to a `gh-pages` branch.
+- **GitHub Actions (recommended)**: Clean separation of concerns — on every push, **GitHub Actions** runs `uv` and Zensical in the cloud to build and upload the site artifact, and **GitHub Pages** hosts and serves it publicly without needing a separate `gh-pages` branch.
+
+> Either way, the published site is still a **GitHub Pages website**. Keeping **Use your GitHub Pages website** checked under **About → Edit repository details** works seamlessly with GitHub Actions and automatically tracks your Pages URL (including any custom domain configured later).
+
+### 2. Repository and Workflow Setup
 
 Create a public GitHub repository (GitHub Free requires a public repo): naming it `<username>.github.io` serves the site at the root URL `https://<username>.github.io/`, or you can use any custom repository name `<repo>` (served at `https://<username>.github.io/<repo>/`, updating `site_url` and `[project.extra].alternate` in `zensical.*.toml` accordingly). The workflow file lives at `.github/workflows/docs.yml` and runs on every push to `main`:
 

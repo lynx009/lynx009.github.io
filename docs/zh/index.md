@@ -16,7 +16,7 @@ Code, ideas, and room to explore.
 
 <!-- AUTO_BLOG_POSTS_START -->
 <article class="feed-card" markdown>
-<div class="feed-card__meta" markdown>2026年11月22日 · 分类于 [效率工具](blog/category/效率工具/) · 需要 3 分钟阅读时间</div>
+<div class="feed-card__meta" markdown>2026年11月22日 · 分类于 [效率工具](blog/category/效率工具/) · 需要 4 分钟阅读时间</div>
 
 ### [使用 Zensical + uv + GitHub Pages 搭建双语个人网站](blog/posts/2026-11-22-building-site-with-zensical-and-uv.md)
 

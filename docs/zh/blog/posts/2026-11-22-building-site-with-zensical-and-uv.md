@@ -6,6 +6,7 @@ tags:
   - Zensical
   - uv
   - GitHub Pages
+  - GitHub Actions
   - Python
 authors:
   - lynx009
@@ -86,6 +87,25 @@ uv python list --only-installed
 > **扩展与演进**：如果后续需要新增更多语言，只需增加 `docs/<lang>/`、`zensical.<lang>.toml`、在 `i18n.toml` 中按语言分节，并将 `scripts/docs.py` 扩展为循环构建即可。由于所有内容均为标准 Markdown 且按语言目录隔离，未来若 Zensical 原生支持多语言，也可以低成本评估并直接切换回官方方案。
 
 ## GitHub Pages 自动部署
+
+### 1. GitHub Actions 与 GitHub Pages 的区别
+
+配置部署时最容易混淆的一点，是在 GitHub Pages 设置页里看到 **GitHub Actions** 选项，误以为两者是互相替代的托管方案。实际上两者职责完全不同，是**流水线 + 托管服务**的配合关系：
+
+| 维度 | GitHub Actions | GitHub Pages |
+| :--- | :--- | :--- |
+| **定位** | 自动化工作流 / CI/CD 平台 | 静态网站托管服务 |
+| **做什么** | 监听事件（如 `git push`），在云端自动执行脚本（装依赖、构建、测试、发布等） | 托管构建好的 HTML / CSS / JS 静态文件，提供 `xxx.github.io` 或自定义域名访问 |
+| **适用范围** | 通用自动化（测试、打包、定时任务、部署等） | 专用于静态网站（博客、文档站、个人主页） |
+
+在仓库 **Settings → Pages → Build and deployment → Source** 中，两个选项的区别本质上是**由谁负责构建和交付产物**：
+
+- **Deploy from a branch（Classic Pages）**：直接读取指定分支里的静态文件（默认仅内置支持 Jekyll 构建）；使用 Zensical 等现代生成器时，通常需要在本地构建后再推送到 `gh-pages` 分支。
+- **GitHub Actions（推荐）**：分工协作——每次推送源码时，由 **GitHub Actions** 在云端运行 `uv` + Zensical 生成静态站点并打包上传产物，再由 **GitHub Pages** 接管托管与公网访问，无需维护额外的 `gh-pages` 分支。
+
+> 无论选择哪种 Source，最终发布的都是你的 **GitHub Pages 网站**；因此仓库主页右侧 **About → Edit repository details** 中依然可以勾选 **Use your GitHub Pages website**，GitHub 会自动同步站点地址（绑定自定义域名后也会随之更新）。
+
+### 2. 仓库与工作流配置
 
 在 GitHub 新建一个 Public 仓库（GitHub 免费账号需公开仓库）：命名为 `<username>.github.io` 可直接通过根路径 `https://<username>.github.io/` 访问，也可使用自定义仓库名 `<repo>`（通过 `https://<username>.github.io/<repo>/` 访问，同时相应调整 `zensical.*.toml` 中的 `site_url` 与 `[project.extra].alternate`）。工作流文件位于 `.github/workflows/docs.yml`，每次推送到 `main` 分支后自动执行：
 
