@@ -18,7 +18,9 @@
 [notes.zh]
 "dsa" = "数据结构与算法"
 "dev-tools" = "开发与工具"
+"programming-languages" = "编程语言"
 
 [notes.en]
 "dsa" = "DSA"
 "dev-tools" = "Dev & Tools"
+"programming-languages" = "Programming Languages"

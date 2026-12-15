@@ -367,22 +367,35 @@ def sync_notes_category_feeds(docs_root: Path, lang: str) -> None:
     is_zh = lang == "zh"
     continue_label = "继续阅读" if is_zh else "Continue reading"
 
-    for subdir in sorted(p for p in notes_dir.iterdir() if p.is_dir() and not p.name.startswith(".")):
+    cat_dirs = sorted(
+        p for p in notes_dir.rglob("*")
+        if p.is_dir() and not any(part.startswith(".") for part in p.relative_to(notes_dir).parts)
+    )
+    for subdir in cat_dirs:
         cat_index = subdir / "index.md"
         if not cat_index.is_file():
             continue
 
-        cat_title = _format_dir_title(subdir.name, labels)
         note_files = [
-            p for p in subdir.iterdir()
-            if p.is_file() and p.suffix.lower() == ".md" and p.name != "index.md"
+            p for p in subdir.rglob("*.md")
+            if p.is_file()
+            and p.name != "index.md"
+            and not any(part.startswith(".") for part in p.relative_to(subdir).parts)
         ]
         notes_info = [_parse_markdown_doc(p) for p in note_files]
         notes_info.sort(key=lambda n: (n["date"], n["path"].name), reverse=True)
 
         cards: list[str] = []
         for info in notes_info:
-            href = f'{info["path"].stem}/'
+            rel_dir = info["path"].parent.relative_to(subdir).as_posix()
+            if rel_dir == ".":
+                href = f'{info["path"].stem}/'
+                cat_title = _format_dir_title(subdir.name, labels)
+                cat_href = "."
+            else:
+                href = f'{rel_dir}/{info["path"].stem}/'
+                cat_title = _format_dir_title(info["path"].parent.name, labels)
+                cat_href = f"{rel_dir}/"
             meta_items: list[str] = []
             if info["date"]:
                 date_display = _format_date(info["date"], lang)
@@ -391,7 +404,7 @@ def sync_notes_category_feeds(docs_root: Path, lang: str) -> None:
                 )
             cat_prefix = "分类于" if is_zh else "in"
             meta_items.append(
-                f'        <li class="md-meta__item">{cat_prefix} <a href="." class="md-meta__link">{cat_title}</a></li>'
+                f'        <li class="md-meta__item">{cat_prefix} <a href="{cat_href}" class="md-meta__link">{cat_title}</a></li>'
             )
             rt = info["readtime"]
             rt_label = f"需要 {rt} 分钟阅读时间" if is_zh else f"{rt} min read"
@@ -439,26 +452,30 @@ def build_notes_meta_toml(docs_root: Path, lang: str, notes_labels: dict[str, di
 
     labels = notes_labels.get(lang, {})
     blocks: list[str] = []
-    for subdir in sorted(p for p in notes_dir.iterdir() if p.is_dir() and not p.name.startswith(".")):
-        cat_title = _format_dir_title(subdir.name, labels)
-        cat_url = f"notes/{subdir.name}/"
-        for note_path in sorted(
-            p for p in subdir.iterdir()
-            if p.is_file() and p.suffix.lower() == ".md" and p.name != "index.md"
-        ):
-            info = _parse_markdown_doc(note_path)
-            note_url = f"notes/{subdir.name}/{note_path.stem}/"
-            date_str = info["date"]
-            date_display = _format_date(date_str, lang) if date_str else ""
-            lines = [
-                f"[project.extra.notes_meta.{_toml_str(note_url)}]",
-                f"date = {_toml_str(date_str)}",
-                f"date_display = {_toml_str(date_display)}",
-                f"category_title = {_toml_str(cat_title)}",
-                f"category_url = {_toml_str(cat_url)}",
-                f'readtime = {info["readtime"]}',
-            ]
-            blocks.append("\n".join(lines))
+    note_paths = sorted(
+        p for p in notes_dir.rglob("*.md")
+        if p.is_file()
+        and p.name != "index.md"
+        and p.parent != notes_dir
+        and not any(part.startswith(".") for part in p.relative_to(notes_dir).parts)
+    )
+    for note_path in note_paths:
+        rel_dir = note_path.parent.relative_to(notes_dir).as_posix()
+        cat_title = _format_dir_title(note_path.parent.name, labels)
+        cat_url = f"notes/{rel_dir}/"
+        info = _parse_markdown_doc(note_path)
+        note_url = f"notes/{rel_dir}/{note_path.stem}/"
+        date_str = info["date"]
+        date_display = _format_date(date_str, lang) if date_str else ""
+        lines = [
+            f"[project.extra.notes_meta.{_toml_str(note_url)}]",
+            f"date = {_toml_str(date_str)}",
+            f"date_display = {_toml_str(date_display)}",
+            f"category_title = {_toml_str(cat_title)}",
+            f"category_url = {_toml_str(cat_url)}",
+            f'readtime = {info["readtime"]}',
+        ]
+        blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
 
 
