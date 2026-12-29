@@ -3,8 +3,7 @@
 Primary language (zh): docs/zh -> site/
 Secondary language (en): docs/en overlaid on docs/zh fallback -> site/en/
 Auto-scans:
-  - docs/<lang>/notes/ -> Notes sidebar navigation + per-category excerpt feeds
-  - docs/<lang>/blog/posts/ -> Home page Blog Posts excerpt feed
+  - docs/<lang>/notes/ -> Notes sidebar navigation + filterable Notes hub + per-category feeds
 """
 
 from __future__ import annotations
@@ -29,8 +28,8 @@ SITE_DIR = ROOT / "site"
 I18N_CONFIG = ROOT / "i18n.toml"
 
 AUTO_NOTES_MARKER = "# __AUTO_NOTES_NAV__"
-HOME_FEED_START = "<!-- AUTO_BLOG_POSTS_START -->"
-HOME_FEED_END = "<!-- AUTO_BLOG_POSTS_END -->"
+NOTES_HUB_START = "<!-- AUTO_NOTES_HUB_START -->"
+NOTES_HUB_END = "<!-- AUTO_NOTES_HUB_END -->"
 NOTES_FEED_START = "<!-- AUTO_NOTES_LIST_START -->"
 NOTES_FEED_END = "<!-- AUTO_NOTES_LIST_END -->"
 
@@ -271,57 +270,6 @@ def _replace_managed_block(path: Path, start_marker: str, end_marker: str, conte
         path.write_text(new_text, encoding="utf-8")
 
 
-def sync_home_blog_feed(docs_root: Path, lang: str) -> None:
-    """Render newest-first blog post excerpt cards on index.md below '## Blog Posts'."""
-    index_md = docs_root / "index.md"
-    posts_dir = docs_root / "blog" / "posts"
-    if not index_md.is_file() or not posts_dir.is_dir():
-        return
-
-    posts = [_parse_markdown_doc(md) for md in posts_dir.glob("*.md")]
-    posts.sort(key=lambda p: (p["date"], p["path"].name), reverse=True)
-
-    is_zh = lang == "zh"
-    continue_label = "继续阅读" if is_zh else "Continue reading"
-
-    cards: list[str] = []
-    for post in posts:
-        rel = post["path"].relative_to(docs_root).as_posix()
-        meta_parts: list[str] = []
-        if post["date"]:
-            meta_parts.append(_format_date(post["date"], lang))
-        if post["categories"]:
-            if is_zh:
-                cat_links = ", ".join(
-                    f'[{c}](blog/category/{_slugify(c)}/)' for c in post["categories"]
-                )
-                meta_parts.append(f"分类于 {cat_links}")
-            else:
-                cat_links = ", ".join(
-                    f'[{c}](blog/category/{_slugify(c)}/)' for c in post["categories"]
-                )
-                meta_parts.append(f"in {cat_links}")
-        rt = post["readtime"]
-        meta_parts.append(f"需要 {rt} 分钟阅读时间" if is_zh else f"{rt} min read")
-
-        lines = [
-            '<article class="feed-card" markdown>',
-            f'<div class="feed-card__meta" markdown>{" · ".join(meta_parts)}</div>',
-            "",
-            f'### [{post["title"]}]({rel})',
-        ]
-        if post["excerpt"]:
-            lines.extend(["", post["excerpt"]])
-        lines.extend([
-            "",
-            f'<div class="feed-card__more" markdown>[{continue_label}]({rel})</div>',
-            "</article>",
-        ])
-        cards.append("\n".join(lines))
-
-    _replace_managed_block(index_md, HOME_FEED_START, HOME_FEED_END, "\n\n".join(cards))
-
-
 def _render_inline_md(text: str) -> str:
     """Convert basic inline Markdown (`code`, **bold**) and escape HTML for excerpt paragraphs."""
     escaped = (
@@ -353,6 +301,97 @@ def _load_default_author() -> dict[str, str]:
                 if val:
                     author[key] = val
     return author
+
+
+def sync_notes_hub(docs_root: Path, lang: str) -> None:
+    """Render top filter pills + flat newest-first scannable note list inside notes/index.md."""
+    notes_dir = docs_root / "notes"
+    hub_index = notes_dir / "index.md"
+    if not notes_dir.is_dir() or not hub_index.is_file():
+        return
+
+    _, _, notes_labels = load_i18n_config()
+    labels = notes_labels.get(lang, {})
+    is_zh = lang == "zh"
+    all_label = "全部" if is_zh else "All"
+
+    note_files = [
+        p for p in notes_dir.rglob("*.md")
+        if p.is_file()
+        and p.name != "index.md"
+        and p.parent != notes_dir
+        and not any(part.startswith(".") for part in p.relative_to(notes_dir).parts)
+    ]
+
+    entries: list[dict] = []
+    cat_counts: dict[str, int] = {}
+    for note_path in note_files:
+        info = _parse_markdown_doc(note_path)
+        rel_dir_parts = note_path.parent.relative_to(notes_dir).parts
+        rel_dir = "/".join(rel_dir_parts)
+        for part in rel_dir_parts:
+            cat_counts[part] = cat_counts.get(part, 0) + 1
+        leaf_key = rel_dir_parts[-1]
+        entries.append({
+            "info": info,
+            "href": f"{rel_dir}/{note_path.stem}/",
+            "cats": list(rel_dir_parts),
+            "badge": _format_dir_title(leaf_key, labels),
+        })
+
+    entries.sort(key=lambda e: (e["info"]["date"], e["info"]["path"].name), reverse=True)
+
+    order_index = {key: idx for idx, key in enumerate(labels)}
+    ordered_cats = sorted(
+        cat_counts.keys(),
+        key=lambda k: (order_index.get(k, len(order_index)), k.lower()),
+    )
+
+    pill_lines = [
+        f'    <button type="button" class="notes-pill is-active" data-filter="all" role="tab" aria-selected="true">{all_label}<span class="notes-pill__count">{len(entries)}</span></button>',
+    ]
+    for cat_key in ordered_cats:
+        cat_label = _format_dir_title(cat_key, labels)
+        pill_lines.append(
+            f'    <button type="button" class="notes-pill" data-filter="{cat_key}" role="tab" aria-selected="false">{cat_label}<span class="notes-pill__count">{cat_counts[cat_key]}</span></button>'
+        )
+
+    row_lines: list[str] = []
+    for entry in entries:
+        info = entry["info"]
+        title_html = _render_inline_md(info["title"])
+        desc_html = _render_inline_md(info["excerpt"]) if info["excerpt"] else ""
+        cats_attr = " ".join(entry["cats"])
+        date_str = info["date"]
+        row_lines.append(
+            f'    <a class="notes-hub-row" href="{entry["href"]}" data-cats="{cats_attr}">'
+        )
+        row_lines.append('      <div class="notes-hub-row__main">')
+        row_lines.append(f'        <div class="notes-hub-row__title">{title_html}</div>')
+        if desc_html:
+            row_lines.append(f'        <div class="notes-hub-row__desc">{desc_html}</div>')
+        row_lines.append("      </div>")
+        row_lines.append('      <div class="notes-hub-row__meta">')
+        row_lines.append(f'        <span class="notes-hub-row__badge">{entry["badge"]}</span>')
+        if date_str:
+            row_lines.append(
+                f'        <time class="notes-hub-row__date" datetime="{date_str}">{date_str}</time>'
+            )
+        row_lines.append("      </div>")
+        row_lines.append("    </a>")
+
+    hub_html = "\n".join([
+        '<div class="notes-hub">',
+        '  <div class="notes-filter-bar" role="tablist">',
+        *pill_lines,
+        "  </div>",
+        '  <div class="notes-hub-list">',
+        *row_lines,
+        "  </div>",
+        "</div>",
+    ])
+
+    _replace_managed_block(hub_index, NOTES_HUB_START, NOTES_HUB_END, hub_html)
 
 
 def sync_notes_category_feeds(docs_root: Path, lang: str) -> None:
@@ -461,7 +500,8 @@ def build_notes_meta_toml(docs_root: Path, lang: str, notes_labels: dict[str, di
     )
     for note_path in note_paths:
         rel_dir = note_path.parent.relative_to(notes_dir).as_posix()
-        cat_title = _format_dir_title(note_path.parent.name, labels)
+        cat_key = note_path.parent.name
+        cat_title = _format_dir_title(cat_key, labels)
         cat_url = f"notes/{rel_dir}/"
         info = _parse_markdown_doc(note_path)
         note_url = f"notes/{rel_dir}/{note_path.stem}/"
@@ -471,6 +511,7 @@ def build_notes_meta_toml(docs_root: Path, lang: str, notes_labels: dict[str, di
             f"[project.extra.notes_meta.{_toml_str(note_url)}]",
             f"date = {_toml_str(date_str)}",
             f"date_display = {_toml_str(date_display)}",
+            f"category_key = {_toml_str(cat_key)}",
             f"category_title = {_toml_str(cat_title)}",
             f"category_url = {_toml_str(cat_url)}",
             f'readtime = {info["readtime"]}',
@@ -599,7 +640,7 @@ def stage_en() -> None:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(en_file, target)
 
-    sync_home_blog_feed(STAGING_EN, "en")
+    sync_notes_hub(STAGING_EN, "en")
     sync_notes_category_feeds(STAGING_EN, "en")
 
 
@@ -610,7 +651,7 @@ def run_zensical(*args: str) -> None:
 
 
 def build_all(clean: bool = True, strict: bool = False) -> None:
-    sync_home_blog_feed(ZH_DOCS, "zh")
+    sync_notes_hub(ZH_DOCS, "zh")
     sync_notes_category_feeds(ZH_DOCS, "zh")
     zh_cfg = prepare_config("zh", ZH_DOCS)
     zh_args = ["build", "-f", zh_cfg]
@@ -638,7 +679,7 @@ class _NoCacheHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
 
 def serve(target: str, port: int) -> None:
     if target == "zh":
-        sync_home_blog_feed(ZH_DOCS, "zh")
+        sync_notes_hub(ZH_DOCS, "zh")
         sync_notes_category_feeds(ZH_DOCS, "zh")
         zh_cfg = prepare_config("zh", ZH_DOCS)
         run_zensical("serve", "-f", zh_cfg, "-a", f"127.0.0.1:{port}")

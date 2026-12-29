@@ -13,17 +13,20 @@ copyright = "Copyright &copy; 2026 lynx009"
 # edit_uri = "edit/main/docs/zh/"
 
 nav = [
-  { "Home" = "index.md" },
-  { "Archive" = [
-    "blog/index.md",
+  { "Home" = [
+    "index.md",
   ] },
   { "Projects" = "projects/index.md" },
   # __AUTO_NOTES_NAV__
 ]
 
 extra_css = ["stylesheets/extra.css"]
+extra_javascript = ["javascripts/notes-filter.js"]
 
 [project.plugins.blog]
+blog_dir = "."
+post_dir = "{blog}/blog/posts"
+authors_file = "{blog}/blog/.authors.yml"
 
 [project.theme]
 custom_dir = "overrides"

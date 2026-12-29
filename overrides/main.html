@@ -46,8 +46,8 @@
   {% set note_meta = config.extra.notes_meta[page.url] if (page and page.url and config.extra.notes_meta and page.url in config.extra.notes_meta) else none %}
   {% if note_meta %}
     {% set author = config.extra.author %}
-    {% set back_url = note_meta.category_url or "notes/" %}
-    {% set back_label = note_meta.category_title or lang.t("blog.index") %}
+    {% set back_url = "notes/" %}
+    {% set back_label = "Notes" %}
     <div class="md-content md-content--post" data-md-component="content">
       <div class="md-sidebar md-sidebar--post" data-md-component="sidebar" data-md-type="navigation">
         <div class="md-sidebar__scrollwrap">
@@ -113,7 +113,8 @@
                             {% include ".icons/" ~ icon ~ ".svg" %}
                             <span class="md-ellipsis">
                               {{ lang.t("blog.categories.in") }}
-                              <a href="{{ note_meta.category_url | url }}">
+                              {% set cat_link = ("notes/#" ~ note_meta.category_key) if note_meta.category_key else note_meta.category_url %}
+                              <a href="{{ cat_link | url }}">
                                 {{- note_meta.category_title -}}
                               </a>
                             </span>
