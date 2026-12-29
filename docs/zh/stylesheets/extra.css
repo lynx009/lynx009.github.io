@@ -258,11 +258,18 @@
 }
 
 .md-typeset details.post-toc > summary.post-toc__summary::after {
+  position: static;
   display: inline-block;
+  width: auto;
+  height: auto;
+  margin-left: 0.1rem;
   content: "›";
   font-size: 1rem;
   line-height: 1;
   color: var(--md-default-fg-color--light);
+  background: none;
+  -webkit-mask-image: none;
+  mask-image: none;
   transform: rotate(90deg);
   transition: transform 0.15s ease;
 }
@@ -381,4 +388,22 @@
 
 .md-post--excerpt .md-post__action {
   margin-top: 0;
+}
+
+/* Section label above Home blog feed (B1: Lucide icon + Blog) */
+.md-typeset .home-section-label,
+.md-typeset .home-section-label p {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.1rem 0 0.9rem !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .home-section-label .twemoji {
+  display: inline-flex;
+  align-items: center;
+  height: 0.95em;
 }

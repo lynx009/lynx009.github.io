@@ -5,3 +5,5 @@ Student · AI Agents · Architecture · :fontawesome-brands-github: [GitHub](htt
 Code, ideas, and room to explore.
 
 ---
+
+<div class="home-section-label" markdown>:lucide-pen-line: Blog</div>
