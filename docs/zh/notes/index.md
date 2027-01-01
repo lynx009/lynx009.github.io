@@ -9,12 +9,22 @@ hide:
 <!-- AUTO_NOTES_HUB_START -->
 <div class="notes-hub">
   <div class="notes-filter-bar" role="tablist">
-    <button type="button" class="notes-pill is-active" data-filter="all" role="tab" aria-selected="true">全部<span class="notes-pill__count">4</span></button>
+    <button type="button" class="notes-pill is-active" data-filter="all" role="tab" aria-selected="true">全部<span class="notes-pill__count">5</span></button>
     <button type="button" class="notes-pill" data-filter="dsa" role="tab" aria-selected="false">数据结构与算法<span class="notes-pill__count">1</span></button>
-    <button type="button" class="notes-pill" data-filter="dev-tools" role="tab" aria-selected="false">开发与工具<span class="notes-pill__count">3</span></button>
-    <button type="button" class="notes-pill" data-filter="programming-languages" role="tab" aria-selected="false">编程语言<span class="notes-pill__count">2</span></button>
+    <button type="button" class="notes-pill" data-filter="dev-tools" role="tab" aria-selected="false">开发与工具<span class="notes-pill__count">4</span></button>
+    <button type="button" class="notes-pill" data-filter="programming-languages" role="tab" aria-selected="false">编程语言<span class="notes-pill__count">3</span></button>
   </div>
   <div class="notes-hub-list">
+    <a class="notes-hub-row" href="dev-tools/programming-languages/python-misc/" data-cats="dev-tools programming-languages">
+      <div class="notes-hub-row__main">
+        <div class="notes-hub-row__title">Python 杂记</div>
+        <div class="notes-hub-row__desc">记录 Python 日常刷题与开发中高频遇到的语言机制、规范与避坑点。</div>
+      </div>
+      <div class="notes-hub-row__meta">
+        <span class="notes-hub-row__badge">编程语言</span>
+        <time class="notes-hub-row__date" datetime="2027-01-01">2027-01-01</time>
+      </div>
+    </a>
     <a class="notes-hub-row" href="dev-tools/programming-languages/cpp/" data-cats="dev-tools programming-languages">
       <div class="notes-hub-row__main">
         <div class="notes-hub-row__title">C++</div>

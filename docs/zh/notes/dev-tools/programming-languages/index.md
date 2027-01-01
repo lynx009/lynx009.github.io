@@ -12,6 +12,30 @@
     </nav>
     <div class="md-post__meta md-meta">
       <ul class="md-meta__list">
+        <li class="md-meta__item"><time datetime="2027-01-01">2027年1月1日</time></li>
+        <li class="md-meta__item">分类于 <a href="." class="md-meta__link">编程语言</a></li>
+        <li class="md-meta__item">需要 3 分钟阅读时间</li>
+      </ul>
+    </div>
+  </header>
+  <div class="md-post__content md-typeset">
+    <h2><a class="toclink" href="python-misc/">Python 杂记</a></h2>
+    <p>记录 Python 日常刷题与开发中高频遇到的语言机制、规范与避坑点。</p>
+    <nav class="md-post__action">
+      <a href="python-misc/">继续阅读</a>
+    </nav>
+  </div>
+</article>
+
+<article class="md-post md-post--excerpt">
+  <header class="md-post__header">
+    <nav class="md-post__authors md-typeset">
+      <span class="md-author">
+        <img src="https://github.com/lynx009.png" alt="lynx009">
+      </span>
+    </nav>
+    <div class="md-post__meta md-meta">
+      <ul class="md-meta__list">
         <li class="md-meta__item"><time datetime="2026-12-06">2026年12月6日</time></li>
         <li class="md-meta__item">分类于 <a href="." class="md-meta__link">编程语言</a></li>
         <li class="md-meta__item">需要 16 分钟阅读时间</li>
