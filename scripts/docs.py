@@ -138,6 +138,7 @@ def _parse_markdown_doc(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
     date_str = ""
+    updated_str = ""
     categories: list[str] = []
     tags: list[str] = []
     body_start = 0
@@ -163,6 +164,10 @@ def _parse_markdown_doc(path: Path) -> dict:
                     else:
                         section = "date"
                     continue
+                if s.startswith("updated:") and section != "date":
+                    updated_str = s.split(":", 1)[1].strip().strip("'\"")
+                    section = None
+                    continue
                 if s.startswith("categories:"):
                     section = "categories"
                     continue
@@ -171,6 +176,9 @@ def _parse_markdown_doc(path: Path) -> dict:
                     continue
                 if section == "date" and s.startswith("created:"):
                     date_str = s.split(":", 1)[1].strip().strip("'\"")
+                    continue
+                if section == "date" and s.startswith("updated:"):
+                    updated_str = s.split(":", 1)[1].strip().strip("'\"")
                     continue
                 if s.startswith("- ") and section in ("categories", "tags"):
                     item = s[2:].strip().strip("'\"")
@@ -233,6 +241,7 @@ def _parse_markdown_doc(path: Path) -> dict:
     return {
         "path": path,
         "date": date_str,
+        "updated": updated_str,
         "title": title,
         "excerpt": excerpt,
         "categories": categories,
@@ -357,12 +366,14 @@ def sync_notes_hub(docs_root: Path, lang: str) -> None:
         )
 
     row_lines: list[str] = []
+    updated_label = "更新" if is_zh else "Updated"
     for entry in entries:
         info = entry["info"]
         title_html = _render_inline_md(info["title"])
         desc_html = _render_inline_md(info["excerpt"]) if info["excerpt"] else ""
         cats_attr = " ".join(entry["cats"])
         date_str = info["date"]
+        updated_str = info["updated"]
         row_lines.append(
             f'    <a class="notes-hub-row" href="{entry["href"]}" data-cats="{cats_attr}">'
         )
@@ -372,10 +383,16 @@ def sync_notes_hub(docs_root: Path, lang: str) -> None:
             row_lines.append(f'        <div class="notes-hub-row__desc">{desc_html}</div>')
         row_lines.append("      </div>")
         row_lines.append('      <div class="notes-hub-row__meta">')
-        row_lines.append(f'        <span class="notes-hub-row__badge">{entry["badge"]}</span>')
+        row_lines.append('        <div class="notes-hub-row__meta-top">')
+        row_lines.append(f'          <span class="notes-hub-row__badge">{entry["badge"]}</span>')
         if date_str:
             row_lines.append(
-                f'        <time class="notes-hub-row__date" datetime="{date_str}">{date_str}</time>'
+                f'          <time class="notes-hub-row__date" datetime="{date_str}">{date_str}</time>'
+            )
+        row_lines.append("        </div>")
+        if updated_str and updated_str != date_str:
+            row_lines.append(
+                f'        <time class="notes-hub-row__updated" datetime="{updated_str}">{updated_label} {updated_str}</time>'
             )
         row_lines.append("      </div>")
         row_lines.append("    </a>")
@@ -440,6 +457,12 @@ def sync_notes_category_feeds(docs_root: Path, lang: str) -> None:
                 date_display = _format_date(info["date"], lang)
                 meta_items.append(
                     f'        <li class="md-meta__item"><time datetime="{info["date"]}">{date_display}</time></li>'
+                )
+            if info["updated"] and info["updated"] != info["date"]:
+                upd_prefix = "更新于" if is_zh else "Updated"
+                upd_display = _format_date(info["updated"], lang)
+                meta_items.append(
+                    f'        <li class="md-meta__item">{upd_prefix} <time datetime="{info["updated"]}">{upd_display}</time></li>'
                 )
             cat_prefix = "分类于" if is_zh else "in"
             meta_items.append(
@@ -507,10 +530,14 @@ def build_notes_meta_toml(docs_root: Path, lang: str, notes_labels: dict[str, di
         note_url = f"notes/{rel_dir}/{note_path.stem}/"
         date_str = info["date"]
         date_display = _format_date(date_str, lang) if date_str else ""
+        updated_str = info["updated"]
+        updated_display = _format_date(updated_str, lang) if updated_str else ""
         lines = [
             f"[project.extra.notes_meta.{_toml_str(note_url)}]",
             f"date = {_toml_str(date_str)}",
             f"date_display = {_toml_str(date_display)}",
+            f"updated = {_toml_str(updated_str)}",
+            f"updated_display = {_toml_str(updated_display)}",
             f"category_key = {_toml_str(cat_key)}",
             f"category_title = {_toml_str(cat_title)}",
             f"category_url = {_toml_str(cat_url)}",

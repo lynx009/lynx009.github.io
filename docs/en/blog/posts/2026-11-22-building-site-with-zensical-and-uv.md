@@ -1,5 +1,7 @@
 ---
-date: 2026-11-22
+date:
+  created: 2026-11-22
+  updated: 2026-12-15
 categories:
   - Productivity Tools
 tags:

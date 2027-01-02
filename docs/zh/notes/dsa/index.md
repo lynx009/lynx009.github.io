@@ -13,6 +13,7 @@
     <div class="md-post__meta md-meta">
       <ul class="md-meta__list">
         <li class="md-meta__item"><time datetime="2026-11-26">2026年11月26日</time></li>
+        <li class="md-meta__item">更新于 <time datetime="2026-11-28">2026年11月28日</time></li>
         <li class="md-meta__item">分类于 <a href="." class="md-meta__link">数据结构与算法</a></li>
         <li class="md-meta__item">需要 7 分钟阅读时间</li>
       </ul>

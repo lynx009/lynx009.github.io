@@ -13,8 +13,9 @@
     <div class="md-post__meta md-meta">
       <ul class="md-meta__list">
         <li class="md-meta__item"><time datetime="2027-01-01">2027年1月1日</time></li>
+        <li class="md-meta__item">更新于 <time datetime="2027-01-02">2027年1月2日</time></li>
         <li class="md-meta__item">分类于 <a href="." class="md-meta__link">编程语言</a></li>
-        <li class="md-meta__item">需要 3 分钟阅读时间</li>
+        <li class="md-meta__item">需要 4 分钟阅读时间</li>
       </ul>
     </div>
   </header>
@@ -37,6 +38,7 @@
     <div class="md-post__meta md-meta">
       <ul class="md-meta__list">
         <li class="md-meta__item"><time datetime="2026-12-06">2026年12月6日</time></li>
+        <li class="md-meta__item">更新于 <time datetime="2026-12-15">2026年12月15日</time></li>
         <li class="md-meta__item">分类于 <a href="." class="md-meta__link">编程语言</a></li>
         <li class="md-meta__item">需要 16 分钟阅读时间</li>
       </ul>
@@ -61,6 +63,7 @@
     <div class="md-post__meta md-meta">
       <ul class="md-meta__list">
         <li class="md-meta__item"><time datetime="2026-11-29">2026年11月29日</time></li>
+        <li class="md-meta__item">更新于 <time datetime="2026-12-04">2026年12月4日</time></li>
         <li class="md-meta__item">分类于 <a href="." class="md-meta__link">编程语言</a></li>
         <li class="md-meta__item">需要 28 分钟阅读时间</li>
       </ul>

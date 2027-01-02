@@ -1,5 +1,7 @@
 ---
-date: 2027-01-01
+date:
+  created: 2027-01-01
+  updated: 2027-01-02
 tags:
   - Python
 ---
@@ -107,3 +109,35 @@ Enforcing type hints requires external tools:
 
 - The `step` argument in `range(start, stop, step)` must be a **fixed integer** determined before iteration starts; it cannot change dynamically during the loop (e.g. exponential growth `1 << i`).
 - When a dynamic step is needed, use a `while` loop and update the step manually (e.g. `step <<= 1`).
+
+---
+
+## 7. Nested Functions and Scope (LEGB)
+
+- **Nested function vs. closure**: A function defined inside another function is a **nested function**; it becomes a **closure** when the inner function captures enclosing variables and is returned outside.
+- **LEGB and compile-time static binding**: Name resolution follows `Local → Enclosing → Global → Built-in`. Python scans the entire function body at **compile time**: any assignment (`=`, `+=`) to a name anywhere in the function locks that name as a local variable—regardless of mutability—and stops enclosing lookups.
+- **Why outer variables cannot be reassigned by default**: Python has no declaration keywords like `let` or `int`; assignment (`=`) itself declares a local variable, which also prevents accidental clobbering of outer state.
+- **`nonlocal` / `global` rules (mutating in place vs. rebinding)**:
+  - **Read-only / in-place mutation of mutable objects** (e.g. `res.append(3)`, `res[0] = 9`): does not assign to the variable name itself; Python locates the outer object via LEGB and mutates it directly—**no declaration needed**.
+  - **Direct assignment** (e.g. `x = 1`, `res = [3, 4]`): creates a new local variable regardless of mutability—**no error, but never updates the outer variable**.
+  - **Read-then-assign** (e.g. `x += 1`, `res += [3]`): raises `UnboundLocalError`.
+  - **Rebinding an enclosing / global variable** (e.g. pointing outer `res` to a new list): requires `nonlocal` (enclosing function) or `global` (module scope); the two are not interchangeable.
+
+---
+
+## 8. `self`, Classes, and Attribute Lookup
+
+- **What `self` and `cls` really are**: Not keywords—just conventional names for the first parameter (syntactically renameable, but never do so in practice).
+- **`self` inside nested functions**: Reuses the enclosing method's `self` directly without adding a `self` parameter. If the enclosing scope has no `self` (e.g. `@staticmethod` or a parameterless function), accessing `self.x` raises `NameError`. Writing `self.x = 1` mutates an attribute rather than rebinding `self`, so it **never needs `nonlocal`**.
+- **Parameterless functions in a class**: Omitting `self` / `cls` and `@staticmethod` is valid syntax, but can only be called as `ClassName.func()`; calling on an instance raises `TypeError` (prefer `@staticmethod`).
+- **Class attributes vs. instance attributes**: Attributes defined directly in the class body are **class attributes** (shared); attributes bound via `self.x` (inside methods) or `obj.x` (outside) are **instance attributes** (per-instance; `self.x` cannot be written directly in the class body).
+- **Attribute lookup chain**: `self` itself resolves via LEGB, while `self.xxx` follows the attribute lookup chain: **instance (`self.__dict__`) → class → base classes (MRO order)**. Assigning `obj.xxx = ...` writes only to the instance and does not modify the class attribute.
+
+---
+
+## 9. Special Names (`__xxx__`)
+
+- **Essence**: Independent of whether it is an attribute or a method—dunder names are Python's reserved namespace for language internals to avoid collisions and mark built-in protocols (do not invent custom dunder names).
+- **Categories & usage**:
+  - **Special attributes** (e.g. `__dict__`, `__name__`): read directly.
+  - **Special methods** (e.g. `__init__`, `__len__`): callable directly in syntax, but aside from `super().__init__()`, should be invoked implicitly via built-in functions or operators.

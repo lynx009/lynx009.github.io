@@ -28,9 +28,9 @@
           {% if page.config.date and page.config.date.created %}
             <time datetime="{{ page.config.date.created }}">{{ page.config.date.created | date }}</time>
           {% endif %}
-          {% if page.config.date and page.config.date.updated %}
+          {% if page.config.date and page.config.date.updated and (not page.config.date.created or page.config.date.updated != page.config.date.created) %}
             <span class="post-meta__sep">·</span>
-            <span>Updated <time datetime="{{ page.config.date.updated }}">{{ page.config.date.updated | date }}</time></span>
+            <span>{% if config.theme.language == "zh" %}更新于 {% else %}Updated {% endif %}<time datetime="{{ page.config.date.updated }}">{{ page.config.date.updated | date }}</time></span>
           {% endif %}
           {% if page.config.readtime %}
             {% set time = page.config.readtime %}

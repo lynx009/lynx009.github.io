@@ -1,5 +1,7 @@
 ---
-date: 2026-11-26
+date:
+  created: 2026-11-26
+  updated: 2026-11-28
 tags:
   - C++
   - Python

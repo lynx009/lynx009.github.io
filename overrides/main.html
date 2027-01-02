@@ -106,6 +106,18 @@
                           </div>
                         </li>
                       {% endif %}
+                      {% if note_meta.updated and note_meta.updated != note_meta.date %}
+                        <li class="md-nav__item">
+                          <div class="md-nav__link">
+                            {% set icon = config.theme.icon.blog.date_updated if (config.theme.icon and config.theme.icon.blog and config.theme.icon.blog.date_updated) else "material/calendar-edit" %}
+                            {% include ".icons/" ~ icon ~ ".svg" %}
+                            <time datetime="{{ note_meta.updated }}" class="md-ellipsis">
+                              {%- if config.theme.language == "zh" %}更新于 {% else %}Updated {% endif -%}
+                              {{- note_meta.updated_display -}}
+                            </time>
+                          </div>
+                        </li>
+                      {% endif %}
                       {% if note_meta.category_title %}
                         <li class="md-nav__item">
                           <div class="md-nav__link">
